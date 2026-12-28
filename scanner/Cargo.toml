@@ -6,5 +6,5 @@ license = "MIT"
 description = "Count physical lines of source code in a directory or a shallow Git snapshot"
 
 [dependencies]
-ureq = { version = "3", default-features = false, features = ["rustls"] }
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
 flate2 = "1"
