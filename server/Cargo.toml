@@ -1,0 +1,11 @@
+[package]
+name = "omni-server"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+omni-lines = { path = "../scanner" }
+axum = { version = "0.8", default-features = false, features = ["http1", "query", "tokio"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt", "macros", "net"] }

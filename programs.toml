@@ -1,0 +1,429 @@
+[[program]]
+name = "fastfetch"
+category = "Fetch"
+url = "https://github.com/fastfetch-cli/fastfetch.git"
+update = "commit"
+
+[[program]]
+name = "neofetch"
+category = "Fetch"
+url = "https://github.com/dylanaraps/neofetch.git"
+update = "commit"
+archived = true
+
+[[program]]
+name = "pfetch"
+category = "Fetch"
+url = "https://github.com/dylanaraps/pfetch.git"
+update = "commit"
+archived = true
+
+[[program]]
+name = "nitch"
+category = "Fetch"
+url = "https://github.com/unxsh/nitch.git"
+update = "commit"
+
+[[program]]
+name = "bunnyfetch"
+category = "Fetch"
+url = "https://github.com/rosieatop/bunnyfetch.git"
+update = "commit"
+mirror = "https://github.com/sammy-ette/bunnyfetch.git"
+
+[[program]]
+name = "omnifetch"
+category = "Fetch"
+url = "https://github.com/Zukioralian/omnifetch.git"
+update = "commit"
+
+[[program]]
+name = "cava"
+category = "Визуализаторы и музыка"
+url = "https://github.com/karlstav/cava.git"
+update = "commit"
+
+[[program]]
+name = "glava"
+category = "Визуализаторы и музыка"
+url = "https://github.com/jarcode-foss/glava.git"
+update = "commit"
+
+[[program]]
+name = "cli-visualizer"
+category = "Визуализаторы и музыка"
+url = "https://github.com/dpayne/cli-visualizer.git"
+update = "commit"
+archived = true
+mirror = "https://github.com/blshkv/cli-visualizer.git"
+
+[[program]]
+name = "ncmpcpp"
+category = "Визуализаторы и музыка"
+url = "https://github.com/ncmpcpp/ncmpcpp.git"
+update = "commit"
+
+[[program]]
+name = "rmpc"
+category = "Визуализаторы и музыка"
+url = "https://github.com/mierak/rmpc.git"
+update = "commit"
+
+[[program]]
+name = "spotify-player"
+category = "Визуализаторы и музыка"
+url = "https://github.com/aome510/spotify-player.git"
+update = "commit"
+
+[[program]]
+name = "cbonsai"
+category = "Терминальные игрушки"
+url = "https://gitlab.com/jallbrit/cbonsai.git"
+update = "commit"
+
+[[program]]
+name = "cmatrix"
+category = "Терминальные игрушки"
+url = "https://github.com/abishekvashok/cmatrix.git"
+update = "commit"
+
+[[program]]
+name = "pipes.sh"
+category = "Терминальные игрушки"
+url = "https://github.com/pipeseroni/pipes.sh.git"
+update = "commit"
+
+[[program]]
+name = "asciiquarium"
+category = "Терминальные игрушки"
+url = "https://github.com/cmatsuoka/asciiquarium.git"
+update = "commit"
+
+[[program]]
+name = "lavat"
+category = "Терминальные игрушки"
+url = "https://github.com/angelofallars/lavat.git"
+update = "commit"
+mirror = "https://github.com/AngelJumbo/lavat.git"
+
+[[program]]
+name = "nyancat"
+category = "Терминальные игрушки"
+url = "https://github.com/klange/nyancat.git"
+update = "commit"
+
+[[program]]
+name = "sl"
+category = "Терминальные игрушки"
+url = "https://github.com/mtoyoda/sl.git"
+update = "commit"
+
+[[program]]
+name = "cowsay"
+category = "Терминальные игрушки"
+url = "https://github.com/cowsay-org/cowsay.git"
+update = "commit"
+
+[[program]]
+name = "tty-clock"
+category = "Часы"
+url = "https://github.com/xorg62/tty-clock.git"
+update = "commit"
+
+[[program]]
+name = "peaclock"
+category = "Часы"
+url = "https://github.com/octobanana/peaclock.git"
+update = "commit"
+
+[[program]]
+name = "btop"
+category = "Мониторы"
+url = "https://github.com/aristocratos/btop.git"
+update = "commit"
+
+[[program]]
+name = "htop"
+category = "Мониторы"
+url = "https://github.com/htop-dev/htop.git"
+update = "commit"
+
+[[program]]
+name = "bottom"
+category = "Мониторы"
+url = "https://github.com/ClementTsang/bottom.git"
+update = "commit"
+
+[[program]]
+name = "nvtop"
+category = "Мониторы"
+url = "https://github.com/Syllo/nvtop.git"
+update = "commit"
+
+[[program]]
+name = "Hyprland"
+category = "Композиторы и WM"
+url = "https://github.com/hyprwm/Hyprland.git"
+update = "commit"
+
+[[program]]
+name = "Sway"
+category = "Композиторы и WM"
+url = "https://github.com/swaywm/sway.git"
+update = "commit"
+
+[[program]]
+name = "i3"
+category = "Композиторы и WM"
+url = "https://github.com/i3/i3.git"
+update = "commit"
+
+[[program]]
+name = "bspwm"
+category = "Композиторы и WM"
+url = "https://github.com/baskerville/bspwm.git"
+update = "commit"
+
+[[program]]
+name = "dwm"
+category = "Композиторы и WM"
+url = "https://git.suckless.org/dwm"
+update = "commit"
+
+[[program]]
+name = "niri"
+category = "Композиторы и WM"
+url = "https://github.com/YaLTeR/niri.git"
+update = "commit"
+
+[[program]]
+name = "Waybar"
+category = "Бары и шеллы"
+url = "https://github.com/Alexays/Waybar.git"
+update = "commit"
+
+[[program]]
+name = "Polybar"
+category = "Бары и шеллы"
+url = "https://github.com/polybar/polybar.git"
+update = "commit"
+
+[[program]]
+name = "Quickshell"
+category = "Бары и шеллы"
+url = "https://github.com/quickshell-mirror/quickshell.git"
+update = "commit"
+
+[[program]]
+name = "eww"
+category = "Бары и шеллы"
+url = "https://github.com/elkowar/eww.git"
+update = "commit"
+
+[[program]]
+name = "AGS"
+category = "Бары и шеллы"
+url = "https://github.com/Aylur/ags.git"
+update = "commit"
+
+[[program]]
+name = "rofi"
+category = "Лаунчеры"
+url = "https://github.com/davatorium/rofi.git"
+update = "commit"
+
+[[program]]
+name = "wofi"
+category = "Лаунчеры"
+url = "https://hg.sr.ht/~scoopta/wofi"
+update = "commit"
+mirror = "https://gitlab.com/glab-forks/other/wofi.git"
+
+[[program]]
+name = "fuzzel"
+category = "Лаунчеры"
+url = "https://github.com/dnkl/fuzzel.git"
+update = "commit"
+mirror = "https://codeberg.org/dnkl/fuzzel.git"
+
+[[program]]
+name = "walker"
+category = "Лаунчеры"
+url = "https://github.com/abenz1267/walker.git"
+update = "commit"
+
+[[program]]
+name = "vicinae"
+category = "Лаунчеры"
+url = "https://github.com/vicinaehq/vicinae.git"
+update = "commit"
+
+[[program]]
+name = "Alacritty"
+category = "Терминалы"
+url = "https://github.com/alacritty/alacritty.git"
+update = "commit"
+
+[[program]]
+name = "kitty"
+category = "Терминалы"
+url = "https://github.com/kovidgoyal/kitty.git"
+update = "commit"
+
+[[program]]
+name = "Ghostty"
+category = "Терминалы"
+url = "https://github.com/ghostty-org/ghostty.git"
+update = "commit"
+
+[[program]]
+name = "WezTerm"
+category = "Терминалы"
+url = "https://github.com/wezterm/wezterm.git"
+update = "commit"
+
+[[program]]
+name = "foot"
+category = "Терминалы"
+url = "https://codeberg.org/dnkl/foot.git"
+update = "commit"
+
+[[program]]
+name = "st"
+category = "Терминалы"
+url = "https://git.suckless.org/st"
+update = "commit"
+
+[[program]]
+name = "Yazi"
+category = "Файловые менеджеры"
+url = "https://github.com/sxyazi/yazi.git"
+update = "commit"
+
+[[program]]
+name = "lf"
+category = "Файловые менеджеры"
+url = "https://github.com/gokcehan/lf.git"
+update = "commit"
+
+[[program]]
+name = "ranger"
+category = "Файловые менеджеры"
+url = "https://github.com/ranger/ranger.git"
+update = "commit"
+
+[[program]]
+name = "nnn"
+category = "Файловые менеджеры"
+url = "https://github.com/jarun/nnn.git"
+update = "commit"
+
+[[program]]
+name = "superfile"
+category = "Файловые менеджеры"
+url = "https://github.com/yorukot/superfile.git"
+update = "commit"
+
+[[program]]
+name = "Linux"
+category = "Большие"
+url = "https://github.com/torvalds/linux.git"
+update = "daily"
+
+[[program]]
+name = "Firefox"
+category = "Большие"
+url = "https://github.com/mozilla/gecko-dev.git"
+update = "daily"
+archived = true
+
+[[program]]
+name = "Chromium"
+category = "Большие"
+url = "https://github.com/chromium/chromium.git"
+update = "weekly"
+
+[[program]]
+name = "VS Code"
+category = "Большие"
+url = "https://github.com/microsoft/vscode.git"
+update = "daily"
+
+[[program]]
+name = "Neovim"
+category = "Большие"
+url = "https://github.com/neovim/neovim.git"
+update = "daily"
+
+[[program]]
+name = "Vim"
+category = "Большие"
+url = "https://github.com/vim/vim.git"
+update = "daily"
+
+[[program]]
+name = "Emacs"
+category = "Большие"
+url = "https://git.savannah.gnu.org/emacs"
+update = "daily"
+mirror = "https://git.savannah.gnu.org/git/emacs.git"
+
+[[program]]
+name = "Helix"
+category = "Большие"
+url = "https://github.com/helix-editor/helix.git"
+update = "daily"
+
+[[program]]
+name = "Zed"
+category = "Большие"
+url = "https://github.com/zed-industries/zed.git"
+update = "daily"
+
+[[program]]
+name = "Telegram Desktop"
+category = "Большие"
+url = "https://github.com/telegramdesktop/tdesktop.git"
+update = "daily"
+
+[[program]]
+name = "OBS"
+category = "Большие"
+url = "https://github.com/obsproject/obs-studio.git"
+update = "daily"
+
+[[program]]
+name = "Blender"
+category = "Большие"
+url = "https://projects.blender.org/blender/blender.git"
+update = "daily"
+
+[[program]]
+name = "FFmpeg"
+category = "Большие"
+url = "https://github.com/FFmpeg/FFmpeg.git"
+update = "daily"
+
+[[program]]
+name = "curl"
+category = "Большие"
+url = "https://github.com/curl/curl.git"
+update = "daily"
+
+[[program]]
+name = "Git"
+category = "Большие"
+url = "https://github.com/git/git.git"
+update = "daily"
+
+[[program]]
+name = "systemd"
+category = "Большие"
+url = "https://github.com/systemd/systemd.git"
+update = "daily"
+
+[[program]]
+name = "SQLite"
+category = "Большие"
+url = "https://github.com/sqlite/sqlite.git"
+update = "daily"

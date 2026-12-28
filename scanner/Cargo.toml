@@ -1,0 +1,10 @@
+[package]
+name = "omni-lines"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "Count physical lines of source code in a directory or a shallow Git snapshot"
+
+[dependencies]
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+flate2 = "1"

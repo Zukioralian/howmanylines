@@ -1,0 +1,6 @@
+[workspace]
+members = ["scanner", "server"]
+resolver = "3"
+
+[profile.release]
+strip = true
