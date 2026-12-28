@@ -42,8 +42,24 @@ fn metadata(p: &Program) -> Value {
     json!({"project":p.name,"category":p.category,"url":p.url,"mirror":p.mirror,"archived":p.archived,"update":p.update})
 }
 
+/// Code lines without data/config. Snapshots from before the split have no
+/// `code_total`; recompute it from the language breakdown instead.
+fn code_lines(v: &Value) -> u64 {
+    if let Some(n) = v["code_total"]["code"].as_u64() {
+        return n;
+    }
+    match v["languages"].as_object() {
+        Some(languages) => languages
+            .iter()
+            .filter(|(name, _)| !omni_lines::is_data_language(name))
+            .filter_map(|(_, n)| n["code"].as_u64())
+            .sum(),
+        None => v["total"]["code"].as_u64().unwrap_or(0),
+    }
+}
+
 fn point(v: &Value) -> Value {
-    json!({"date":v["date"],"commit":v["commit"],"code":v["total"]["code"]})
+    json!({"date":v["date"],"commit":v["commit"],"code":code_lines(v)})
 }
 
 fn decode(p: &Program, data: &[u8]) -> io::Result<Value> {
@@ -57,6 +73,12 @@ fn decode(p: &Program, data: &[u8]) -> io::Result<Value> {
         || !["code", "files", "comments", "blank"]
             .iter()
             .all(|k| v["total"][*k].is_u64())
+        || !["code_total", "data_total"].iter().all(|field| {
+            v[*field].is_null()
+                || ["code", "files", "comments", "blank"]
+                    .iter()
+                    .all(|k| v[*field][*k].is_u64())
+        })
     {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
@@ -73,7 +95,7 @@ impl Project {
         let mut image = None;
         if let Some(snapshot) = latest {
             head = snapshot["commit"].as_str().map(str::to_owned);
-            image = Some(badge(&p.name, snapshot["total"]["code"].as_u64().unwrap()));
+            image = Some(badge(&p.name, code_lines(&snapshot)));
             detail
                 .as_object_mut()
                 .unwrap()
@@ -182,7 +204,9 @@ fn snapshots_survive_restart_without_overwrite() -> io::Result<()> {
     let mut state = Project::load(&root, &p)?;
     for n in [1, 2] {
         let mut stats = Stats::default();
-        stats.total.code = n;
+        stats.code_total.code = n;
+        stats.data_total.code = 100;
+        stats.total.code = n + 100;
         let mut v: Value =
             serde_json::from_str(&snapshot(&p.name, Some(&format!("{n:040x}")), &stats))?;
         v["date"] = json!(n);
