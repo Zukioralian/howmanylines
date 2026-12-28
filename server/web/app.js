@@ -43,7 +43,7 @@ const colors = {
   Zig: "#df822c",
 };
 const lang = (name) =>
-  `<span class="language"><i style="background:${colors[name] || "#8274b2"}"></i>${esc(name)}</span>`;
+  `<a class="language" href="#language/${url(name)}"><i style="background:${colors[name] || "#8274b2"}"></i>${esc(name)}</a>`;
 const languages = (p) => Object.entries(p.languages).sort((a, b) => b[1].code - a[1].code);
 const title = (p) => `${esc(p.project)}${p.archived ? '<small class="archive">Архив</small>' : ""}`;
 const back = (c) => `<a class="back" href="#category/${url(c)}">${icon("back")}${esc(c)}</a>`;
@@ -55,6 +55,35 @@ let projects = [],
   ascending = false,
   revision = 0;
 let refresh;
+const themeButton = $("#theme");
+const applyTheme = () => {
+  const dark = document.documentElement.dataset.theme === "dark";
+  themeButton.textContent = dark ? "☀" : "☾";
+  themeButton.title = dark ? "Светлая тема" : "Тёмная тема";
+};
+themeButton.onclick = () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "";
+  try { localStorage.setItem("omni-theme", dark ? "dark" : "light"); } catch {}
+  applyTheme();
+};
+applyTheme();
+let sortMode = "code";
+const growthCache = new Map();
+async function growthOf(p) {
+  if (growthCache.has(p.project)) return growthCache.get(p.project);
+  let value = null;
+  try {
+    const points = await load("projects/" + url(p.project) + "/history");
+    if (points.length > 1) {
+      const cutoff = points.at(-1).date - 30 * 86400;
+      const base = [...points].reverse().find((q) => q.date <= cutoff) || points[0];
+      if (base !== points.at(-1)) value = points.at(-1).code - base.code;
+    }
+  } catch {}
+  growthCache.set(p.project, value);
+  return value;
+}
 
 async function load(path) {
   const response = await fetch(api + path);
@@ -71,7 +100,10 @@ function ranking(category) {
   clearTimeout(refresh);
   current = categories.includes(category) ? category : categories[0];
   const group = projects.filter((p) => p.category === current);
-  const ready = group.filter((p) => p.total).sort((a, b) => b.total.code - a.total.code);
+  const ready = group.filter((p) => p.total);
+  if (sortMode === "name") ready.sort((a, b) => a.project.localeCompare(b.project, "ru"));
+  else if (sortMode === "growth") ready.sort((a, b) => (b.growth ?? -Infinity) - (a.growth ?? -Infinity));
+  else ready.sort((a, b) => b.total.code - a.total.code);
   const max = ready[0]?.total.code || 1;
   const rows = ready.map((p, i) => {
     const primary = languages(p)[0]?.[0];
@@ -79,7 +111,7 @@ function ranking(category) {
       <span class="rank">${i + 1}</span><strong>${title(p)}</strong>
       <span class="primary">${primary ? lang(primary) : "Нет кода"}</span>
       <span class="size"><span class="track"><i style="width:${(100 * p.total.code) / max}%"></i></span><b>${number(p.total.code)}</b></span>
-      <span class="files">${number(p.total.files)}</span>${icon("next")}</a>`;
+      <span class="files">${sortMode === "growth" ? (p.growth == null ? '<span class="growth">нет данных</span>' : `<span class="growth ${p.growth > 0 ? "pos" : p.growth < 0 ? "neg" : ""}">${p.growth > 0 ? "+" : ""}${number(p.growth)}</span>`) : number(p.total.files)}</span>${icon("next")}</a>`;
   });
   if (ascending) rows.reverse();
   for (const p of group.filter((p) => !p.total)) {
@@ -94,9 +126,19 @@ function ranking(category) {
     )
     .join("")}</div></aside>
     <section><div class="toolbar"><h2>${esc(current)}</h2>
+    <div class="sortbar">${[["code", "По строкам"], ["growth", "Рост за 30 дней"], ["name", "По имени"]].map(([m, label]) => `<button data-sort="${m}" aria-pressed="${sortMode === m}">${label}</button>`).join("")}</div>
     ${ready.length >= 2 ? `<a class="button" href="${compared(ready[0], ready[1])}">${icon("compare")}Сравнить</a>` : ""}</div>
     <div class="sheet"><div class="row labels"><span>№</span><span>Проект</span><span class="primary">Язык</span><button id="sort" class="${ascending ? "asc" : ""}" title="Сортировать по ${ascending ? "убыванию" : "возрастанию"}">Строки кода ${icon("down")}</button><span class="files">Файлы</span></div>${rows.join("")}</div>
     <p class="note">${ready.length ? "Длина полосы показывает объём кода относительно лидера категории." : "Места в рейтинге появятся после первого замера."} <a href="#method">Как считаем</a></p></section></div>`;
+  view.querySelectorAll("[data-sort]").forEach((button) => {
+    button.onclick = async () => {
+      sortMode = button.dataset.sort;
+      if (sortMode === "growth") {
+        await Promise.all(ready.map(async (p) => { p.growth = await growthOf(p); }));
+      }
+      ranking(current);
+    };
+  });
   $("#sort").onclick = () => {
     ascending = !ascending;
     ranking(current);
@@ -131,13 +173,20 @@ function graph(points) {
     points.length === 1 ? 300 : 12 + (576 * (p.date - first.date)) / Math.max(1, last.date - first.date);
   const y = (p) => (max === min ? 83 : 146 - (125 * (p.code - min)) / (max - min));
   const line = points.map((p) => `${x(p)},${y(p)}`).join(" ");
+  const bw = Math.max(2, Math.min(42, 560 / points.length));
+  const bars = points.map((p) => {
+    const h = max === min ? 62 : 8 + (117 * (p.code - min)) / (max - min);
+    return `<rect class="bar" x="${x(p) - bw / 2}" y="${146 - h}" width="${bw}" height="${h}" rx="2" fill="#3453cd"><title>${date(p.date)}: ${number(p.code)}</title></rect>`;
+  }).join("");
   const diff = last.code - first.code;
   return `<section class="graph"><h2>История кода</h2>
     <div class="summary">${points.length === 1 ? "Первый замер. Следующая точка появится после нового коммита." : `Изменение за период: <b>${diff > 0 ? "+" : ""}${number(diff)}</b>`}</div>
+    <div class="chart-toggle"><button data-chart="bars" aria-pressed="true">Столбцы</button><button data-chart="line" aria-pressed="false">Линия</button></div>
     <svg class="plot" viewBox="0 0 600 165" role="img" aria-label="Строки кода: от ${first.code} до ${last.code}">
-      <path d="M0 21H600M0 83H600M0 146H600" stroke="#d9dfef" stroke-dasharray="4 5"/>
-      <polyline points="${line}" fill="none" stroke="#3453cd" stroke-linejoin="round" stroke-width="3"/>
-      ${points.map((p) => `<circle cx="${x(p)}" cy="${y(p)}" r="${points.length > 80 ? 2 : 5}" fill="#3453cd"><title>${date(p.date)}: ${number(p.code)}</title></circle>`).join("")}
+      <path d="M0 21H600M0 83H600M0 146H600" stroke="currentColor" opacity="0.25" stroke-dasharray="4 5"/>
+      <g class="chart-bars">${bars}</g>
+      <g class="chart-line" hidden><polyline points="${line}" fill="none" stroke="#3453cd" stroke-linejoin="round" stroke-width="3"/>
+      ${points.map((p) => `<circle cx="${x(p)}" cy="${y(p)}" r="${points.length > 80 ? 2 : 5}" fill="#3453cd"><title>${date(p.date)}: ${number(p.code)}</title></circle>`).join("")}</g>
     </svg><div class="axis"><span>${date(first.date)}<b>${number(first.code)}</b></span>${points.length > 1 ? `<span>${date(last.date)}<b>${number(last.code)}</b></span>` : ""}</div>
     ${
       points.length > 1
@@ -182,6 +231,32 @@ async function detail(name, token) {
     }</section></div>
     <div class="badge"><a href="/badge/${url(name)}.svg"><img alt="Бейдж ${esc(name)}" src="/badge/${url(name)}.svg"></a><a href="#method">Методика подсчёта</a></div></article>`;
 }
+
+function languagePage(name) {
+  const rows = projects
+    .filter((p) => p.languages?.[name])
+    .map((p) => ({ p, n: p.languages[name] }))
+    .sort((a, b) => b.n.code - a.n.code);
+  const total = rows.reduce((sum, r) => sum + r.n.code, 0);
+  view.innerHTML = `<article class="detail"><a class="back" href="#">${icon("back")}Рейтинг</a>
+    <h1>${lang(name)}</h1>
+    <p class="summary">Проектов с этим языком: ${rows.length}. Всего строк: ${number(total)}.</p>
+    <div class="sheet">${rows.map(({ p, n }, i) => `<a class="row" href="${gotoProject(p.project)}">
+      <span class="rank">${i + 1}</span><strong>${title(p)}</strong>
+      <span class="primary">${esc(p.category)}</span>
+      <span class="size"><span class="track"><i style="width:${(100 * n.code) / (rows[0]?.n.code || 1)}%"></i></span><b>${number(n.code)}</b></span>
+      <span class="files">${p.total?.code ? ((100 * n.code) / p.total.code).toFixed(1) + "%" : ""}</span>${icon("next")}</a>`).join("") || "<p>Нет проектов с этим языком</p>"}</div>
+    <p class="note">Процент справа: доля языка в строках проекта.</p></article>`;
+}
+
+document.addEventListener("click", (e) => {
+  const button = e.target.closest("[data-chart]");
+  if (!button) return;
+  const section = button.closest(".graph");
+  section.querySelectorAll("[data-chart]").forEach((b) => b.setAttribute("aria-pressed", b === button));
+  section.querySelector(".chart-bars").hidden = button.dataset.chart !== "bars";
+  section.querySelector(".chart-line").hidden = button.dataset.chart !== "line";
+});
 
 async function compare(a, b, token) {
   const [left, right] = await load(`compare?a=${url(a)}&b=${url(b)}`);
@@ -255,7 +330,8 @@ async function render() {
         categories = [...new Set(projects.map((p) => p.category))];
         $("#summary").textContent = `Открытых проектов в рейтинге: ${list.length}. Категорий: ${categories.length}.`;
       }
-      if (route === "project") await detail(a, token);
+      if (route === "language") languagePage(a);
+      else if (route === "project") await detail(a, token);
       else if (route === "compare") await compare(a, b, token);
       else ranking(a);
     }
