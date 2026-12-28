@@ -171,6 +171,7 @@ fn by_extension(ext: &str) -> Option<Language> {
         "yml" | "yaml" => ("YAML", Hash),
         "ini" | "cfg" | "conf" | "desktop" | "service" | "timer" | "socket" | "target"
         | "mount" | "path" | "network" | "link" => ("INI", Ini),
+        "csv" | "tsv" => ("CSV", Plain),
         _ if ext.len() <= 16 && ext.bytes().any(|b| b.is_ascii_uppercase()) => {
             let mut buf = [0; 16];
             let lower = &mut buf[..ext.len()];
@@ -180,6 +181,15 @@ fn by_extension(ext: &str) -> Option<Language> {
         }
         _ => return None,
     })
+}
+
+/// Data and config formats. Counted, but apart from programming languages:
+/// a theme table must not inflate a project's code size.
+pub fn is_data_language(language: &str) -> bool {
+    matches!(
+        language,
+        "JSON" | "JSON with Comments" | "YAML" | "TOML" | "XML" | "INI" | "CSV"
+    )
 }
 
 fn shebang(data: &[u8]) -> Option<Language> {
@@ -677,6 +687,7 @@ mod tests {
         check("a.rs", "foo\n\n\nbar\n  ", 2, 0, 3);
         check("a.c", "/* comment\r\n  \r\nunterminated", 0, 2, 1);
         check("a.json", "// not JSON comments\n\n{}", 2, 0, 1);
+        check("a.csv", "name,value\n\nx,1", 2, 0, 1);
         assert_eq!(count("a.c", b"x\n\xff").unwrap().1.code, 2);
         assert_eq!(count("a.c", b"x\n\0"), None);
     }
