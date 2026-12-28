@@ -6,6 +6,7 @@ mod ignore;
 mod json;
 pub use json::{METHOD, snapshot};
 mod lex;
+pub use lex::is_data_language;
 
 use ignore::Rules;
 use std::{collections::BTreeMap, fs, io, path::Path};
@@ -30,7 +31,12 @@ impl std::ops::AddAssign for Counts {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Stats {
     pub languages: BTreeMap<&'static str, Counts>,
+    /// Everything counted. Equal to `code_total + data_total`.
     pub total: Counts,
+    /// Programming languages only; this is what the ranking uses.
+    pub code_total: Counts,
+    /// Data and config formats: JSON, YAML, TOML, XML, INI, CSV.
+    pub data_total: Counts,
 }
 
 impl Stats {
@@ -38,6 +44,11 @@ impl Stats {
         if let Some((language, counts)) = lex::count(path, data) {
             *self.languages.entry(language).or_default() += counts;
             self.total += counts;
+            if lex::is_data_language(language) {
+                self.data_total += counts;
+            } else {
+                self.code_total += counts;
+            }
         }
     }
 }
@@ -101,17 +112,38 @@ mod tests {
         fs::write(root.join("src/.gitignore"), "!ok.c\n")?;
         fs::write(root.join("src/ok.c"), "int x; /* mixed */\n")?;
         fs::write(root.join("src/ignored.c"), "int y;")?;
+        fs::write(root.join("theme.json"), "{\n}\n")?;
+        fs::write(root.join("config.toml"), "# c\nx = 1\n")?;
         #[cfg(unix)]
         std::os::unix::fs::symlink(&root, root.join("loop"))?;
         let stats = scan_directory(&root);
         fs::remove_dir_all(&root)?;
+        let stats = stats?;
         assert_eq!(
-            stats?.total,
+            stats.total,
+            Counts {
+                files: 4,
+                code: 5,
+                comments: 2,
+                blank: 1
+            }
+        );
+        assert_eq!(
+            stats.code_total,
             Counts {
                 files: 2,
                 code: 2,
                 comments: 1,
                 blank: 1
+            }
+        );
+        assert_eq!(
+            stats.data_total,
+            Counts {
+                files: 2,
+                code: 3,
+                comments: 1,
+                blank: 0
             }
         );
         Ok(())
