@@ -45,6 +45,23 @@ const colors = {
 const lang = (name) =>
   `<a class="language" href="#language/${url(name)}"><i style="background:${colors[name] || "#8274b2"}"></i>${esc(name)}</a>`;
 const languages = (p) => Object.entries(p.languages).sort((a, b) => b[1].code - a[1].code);
+// Data and config formats: counted apart from code, never in the ranking.
+const dataLanguages = new Set(["JSON", "JSON with Comments", "YAML", "TOML", "XML", "INI", "CSV"]);
+const isData = (name) => dataLanguages.has(name);
+// Snapshots from before the split have no code_total/data_total: derive both
+// from the language breakdown so old measurements rank correctly too.
+const splitTotal = (p, data) => {
+  const stored = data ? p.data_total : p.code_total;
+  if (stored) return stored;
+  const sum = { code: 0, comments: 0, blank: 0, files: 0 };
+  for (const [name, n] of Object.entries(p.languages || {}))
+    if (isData(name) === data) for (const key in sum) sum[key] += n[key] || 0;
+  return sum;
+};
+const codeTotal = (p) => splitTotal(p, false);
+const dataTotal = (p) => splitTotal(p, true);
+const codeLanguages = (p) => languages(p).filter(([name]) => !isData(name));
+const dataOnlyLanguages = (p) => languages(p).filter(([name]) => isData(name));
 const title = (p) => `${esc(p.project)}${p.archived ? '<small class="archive">Архив</small>' : ""}`;
 const back = (c) => `<a class="back" href="#category/${url(c)}">${icon("back")}${esc(c)}</a>`;
 const gotoProject = (name) => `#project/${url(name)}`;
@@ -103,15 +120,16 @@ function ranking(category) {
   const ready = group.filter((p) => p.total);
   if (sortMode === "name") ready.sort((a, b) => a.project.localeCompare(b.project, "ru"));
   else if (sortMode === "growth") ready.sort((a, b) => (b.growth ?? -Infinity) - (a.growth ?? -Infinity));
-  else ready.sort((a, b) => b.total.code - a.total.code);
-  const max = ready[0]?.total.code || 1;
+  else ready.sort((a, b) => codeTotal(b).code - codeTotal(a).code);
+  const max = Math.max(...ready.map((p) => codeTotal(p).code), 1);
   const rows = ready.map((p, i) => {
-    const primary = languages(p)[0]?.[0];
+    const primary = codeLanguages(p)[0]?.[0];
+    const code = codeTotal(p);
     return `<a class="row" href="${gotoProject(p.project)}">
       <span class="rank">${i + 1}</span><strong>${title(p)}</strong>
       <span class="primary">${primary ? lang(primary) : "Нет кода"}</span>
-      <span class="size"><span class="track"><i style="width:${(100 * p.total.code) / max}%"></i></span><b>${number(p.total.code)}</b></span>
-      <span class="files">${sortMode === "growth" ? (p.growth == null ? '<span class="growth">нет данных</span>' : `<span class="growth ${p.growth > 0 ? "pos" : p.growth < 0 ? "neg" : ""}">${p.growth > 0 ? "+" : ""}${number(p.growth)}</span>`) : number(p.total.files)}</span>${icon("next")}</a>`;
+      <span class="size"><span class="track"><i style="width:${(100 * code.code) / max}%"></i></span><b>${number(code.code)}</b></span>
+      <span class="files">${sortMode === "growth" ? (p.growth == null ? '<span class="growth">нет данных</span>' : `<span class="growth ${p.growth > 0 ? "pos" : p.growth < 0 ? "neg" : ""}">${p.growth > 0 ? "+" : ""}${number(p.growth)}</span>`) : number(code.files)}</span>${icon("next")}</a>`;
   });
   if (ascending) rows.reverse();
   for (const p of group.filter((p) => !p.total)) {
@@ -129,7 +147,7 @@ function ranking(category) {
     <div class="sortbar">${[["code", "По строкам"], ["growth", "Рост за 30 дней"], ["name", "По имени"]].map(([m, label]) => `<button data-sort="${m}" aria-pressed="${sortMode === m}">${label}</button>`).join("")}</div>
     ${ready.length >= 2 ? `<a class="button" href="${compared(ready[0], ready[1])}">${icon("compare")}Сравнить</a>` : ""}</div>
     <div class="sheet"><div class="row labels"><span>№</span><span>Проект</span><span class="primary">Язык</span><button id="sort" class="${ascending ? "asc" : ""}" title="Сортировать по ${ascending ? "убыванию" : "возрастанию"}">Строки кода ${icon("down")}</button><span class="files">Файлы</span></div>${rows.join("")}</div>
-    <p class="note">${ready.length ? "Длина полосы показывает объём кода относительно лидера категории." : "Места в рейтинге появятся после первого замера."} <a href="#method">Как считаем</a></p></section></div>`;
+    <p class="note">${ready.length ? "Длина полосы показывает объём кода относительно лидера категории. Данные и конфиги (JSON, YAML и подобные) в рейтинг не входят." : "Места в рейтинге появятся после первого замера."} <a href="#method">Как считаем</a></p></section></div>`;
   view.querySelectorAll("[data-sort]").forEach((button) => {
     button.onclick = async () => {
       sortMode = button.dataset.sort;
@@ -202,12 +220,18 @@ function graph(points) {
     }</section>`;
 }
 
-const metrics = [
-  ["code", "Строки кода"],
-  ["comments", "Комментарии"],
-  ["blank", "Пустые"],
-  ["files", "Файлы"],
-];
+const metrics = (p) => {
+  const code = codeTotal(p),
+    data = dataTotal(p);
+  return [
+    ["Строки кода", code.code],
+    ["Данные и конфиги", data.code],
+    ["Комментарии", code.comments],
+    ["Пустые", code.blank],
+    ["Файлы кода", code.files],
+    ["Файлы данных", data.files],
+  ];
+};
 const sources = (p) =>
   `<a href="${esc(p.url)}">Репозиторий ${icon("link")}</a>${p.mirror ? ` <a href="${esc(p.mirror)}">Зеркало ${icon("link")}</a>` : ""}`;
 async function detail(name, token) {
@@ -222,12 +246,20 @@ async function detail(name, token) {
   }
   view.innerHTML = `<article class="detail">${heading}
     <div class="meta">${sources(p)}<span>Коммит <code title="${p.commit}">${p.commit.slice(0, 10)}</code></span><span>Замер: ${date(p.date)}</span></div>
-    <div class="metrics sheet">${metrics.map(([key, label]) => `<div>${label}<strong>${number(p.total[key])}</strong></div>`).join("")}</div>
-    <div class="breakdown">${graph(points)}<section><h2>Языки</h2><div class="summary">Строки кода по языкам</div>
+    <div class="metrics sheet">${metrics(p).map(([label, value]) => `<div>${label}<strong>${number(value)}</strong></div>`).join("")}</div>
+    <div class="breakdown">${graph(points)}<section><h2>Языки</h2><div class="summary">Строки по языкам, данные и конфиги отдельно</div>
+    <h3>Код</h3>
     ${
-      languages(p)
+      codeLanguages(p)
         .map(([name, n]) => `<div class="language-row">${lang(name)}<b>${number(n.code)}</b></div>`)
-        .join("") || "Нет распознанных файлов"
+        .join("") || "Нет распознанных файлов кода"
+    }
+    ${
+      dataOnlyLanguages(p).length
+        ? `<h3>Данные и конфиги</h3>${dataOnlyLanguages(p)
+            .map(([name, n]) => `<div class="language-row">${lang(name)}<b>${number(n.code)}</b></div>`)
+            .join("")}`
+        : ""
     }</section></div>
     <div class="badge"><a href="/badge/${url(name)}.svg"><img alt="Бейдж ${esc(name)}" src="/badge/${url(name)}.svg"></a><a href="#method">Методика подсчёта</a></div></article>`;
 }
@@ -238,15 +270,16 @@ function languagePage(name) {
     .map((p) => ({ p, n: p.languages[name] }))
     .sort((a, b) => b.n.code - a.n.code);
   const total = rows.reduce((sum, r) => sum + r.n.code, 0);
+  const data = isData(name);
   view.innerHTML = `<article class="detail"><a class="back" href="#">${icon("back")}Рейтинг</a>
     <h1>${lang(name)}</h1>
-    <p class="summary">Проектов с этим языком: ${rows.length}. Всего строк: ${number(total)}.</p>
+    <p class="summary">Проектов с этим ${data ? "форматом" : "языком"}: ${rows.length}. Всего строк: ${number(total)}.${data ? " Данные и конфиги в рейтинг кода не входят." : ""}</p>
     <div class="sheet">${rows.map(({ p, n }, i) => `<a class="row" href="${gotoProject(p.project)}">
       <span class="rank">${i + 1}</span><strong>${title(p)}</strong>
       <span class="primary">${esc(p.category)}</span>
       <span class="size"><span class="track"><i style="width:${(100 * n.code) / (rows[0]?.n.code || 1)}%"></i></span><b>${number(n.code)}</b></span>
-      <span class="files">${p.total?.code ? ((100 * n.code) / p.total.code).toFixed(1) + "%" : ""}</span>${icon("next")}</a>`).join("") || "<p>Нет проектов с этим языком</p>"}</div>
-    <p class="note">Процент справа: доля языка в строках проекта.</p></article>`;
+      <span class="files">${(() => { const whole = (data ? dataTotal(p) : codeTotal(p)).code; return whole ? ((100 * n.code) / whole).toFixed(1) + "%" : ""; })()}</span>${icon("next")}</a>`).join("") || "<p>Нет проектов с этим языком</p>"}</div>
+    <p class="note">Процент справа: доля ${data ? "формата в данных и конфигах" : "языка в коде"} проекта.</p></article>`;
 }
 
 document.addEventListener("click", (e) => {
@@ -267,9 +300,18 @@ async function compare(a, b, token) {
   const row = (label, l, r) =>
     `<div class="pair"><span>${label}</span>${[l, r].map((n, i) => `<b>${number(n)}<span class="track"><i style="width:${(100 * n) / (Math.max(l, r) || 1)}%;background:${i ? "#13856e" : "#3553cd"}"></i></span></b>`).join("")}</div>`;
   const names = new Set([...Object.keys(left.languages), ...Object.keys(right.languages)]);
+  const byKind = (data) =>
+    Array.from(names)
+      .filter((name) => isData(name) === data)
+      .sort((x, y) => (right.languages[y]?.code || 0) + (left.languages[y]?.code || 0) - ((right.languages[x]?.code || 0) + (left.languages[x]?.code || 0)))
+      .map((name) => row(esc(name), left.languages[name]?.code || 0, right.languages[name]?.code || 0))
+      .join("");
+  const leftMetrics = metrics(left),
+    rightMetrics = metrics(right);
   view.innerHTML = `<article>${back(left.category)}<h1>Сравнение</h1><div class="pair pick"><span>Проекты</span>${choose(a, b)}${choose(b, a)}</div>
-    ${metrics.map(([key, label]) => row(label, left.total[key], right.total[key])).join("")}
-    <h2>Код по языкам</h2>${Array.from(names, (name) => row(esc(name), left.languages[name]?.code || 0, right.languages[name]?.code || 0)).join("")}
+    ${leftMetrics.map(([label, value], i) => row(label, value, rightMetrics[i][1])).join("")}
+    <h2>Код по языкам</h2>${byKind(false)}
+    ${byKind(true) ? `<h2>Данные и конфиги</h2>${byKind(true)}` : ""}
     <div class="pair"><span>Карточки</span>${[left, right].map((p) => `<a href="${gotoProject(p.project)}">${esc(p.project)}</a>`).join("")}</div></article>`;
   const [one, two] = view.querySelectorAll("select");
   one.onchange = two.onchange = () => {
