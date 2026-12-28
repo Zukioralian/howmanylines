@@ -170,6 +170,8 @@ fn scan_pack(pack: &Pack, head: &Id) -> Result<Stats> {
         for job in jobs {
             let partial = job.join().unwrap()?;
             stats.total += partial.total;
+            stats.code_total += partial.code_total;
+            stats.data_total += partial.data_total;
             for (lang, n) in partial.languages {
                 *stats.languages.entry(lang).or_default() += n;
             }
