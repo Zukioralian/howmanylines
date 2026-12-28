@@ -2,6 +2,7 @@
 use std::fmt::Write;
 use std::io::{self, Read};
 use std::time::Duration;
+use ureq::tls::{RootCerts, TlsConfig};
 use ureq::{Agent, ResponseExt};
 
 const INFO: &str = "/info/refs?service=git-upload-pack";
@@ -37,6 +38,7 @@ impl Remote {
         }
         let agent: Agent = Agent::config_builder()
             .https_only(uri.scheme_str() == Some("https"))
+            .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
             .user_agent(concat!("git/omni-lines-", env!("CARGO_PKG_VERSION")))
             .timeout_resolve(Some(Duration::from_secs(20)))
             .timeout_connect(Some(Duration::from_secs(30)))
