@@ -4,7 +4,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-pub const METHOD: &str = "physical-v1: whitespace first, code beats comments; .gitignore; generated included; no symlinks or submodules";
+pub const METHOD: &str = "physical-v2: whitespace first, code beats comments; .gitignore; generated included; no symlinks or submodules; data/config (JSON, YAML, TOML, XML, INI, CSV) in data_total, programming languages in code_total, total is their sum";
 
 fn quoted(out: &mut String, s: &str) {
     out.push('"');
@@ -49,6 +49,10 @@ pub fn snapshot(project: &str, commit: Option<&str>, stats: &Stats) -> String {
     quoted(&mut out, METHOD);
     out.push_str(",\"total\":");
     counts(&mut out, stats.total);
+    out.push_str(",\"code_total\":");
+    counts(&mut out, stats.code_total);
+    out.push_str(",\"data_total\":");
+    counts(&mut out, stats.data_total);
     out.push_str(",\"languages\":{");
     for (i, (name, n)) in stats.languages.iter().enumerate() {
         if i != 0 {
@@ -66,4 +70,6 @@ pub fn snapshot(project: &str, commit: Option<&str>, stats: &Stats) -> String {
 fn escapes_project_names() {
     let json = snapshot("\"x\\\n\t", None, &Stats::default());
     assert!(json.starts_with(r#"{"project":"\"x\\\u000a\u0009","commit":null,"#));
+    assert!(json.contains(r#""code_total":{"code":0"#));
+    assert!(json.contains(r#""data_total":{"code":0"#));
 }
