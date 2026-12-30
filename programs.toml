@@ -32,9 +32,9 @@ update = "commit"
 mirror = "https://github.com/sammy-ette/bunnyfetch.git"
 
 [[program]]
-name = "omnifetch"
+name = "omni-fetch"
 category = "Fetch"
-url = "https://github.com/Zukioralian/omnifetch.git"
+url = "https://github.com/Zukioralian/omni-fetch.git"
 update = "commit"
 
 [[program]]
