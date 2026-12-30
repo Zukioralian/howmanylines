@@ -65,6 +65,10 @@ fn shallow_tree_forward_ref_ofs_ignore_and_corruption() {
             }
         );
     }
+    match Pack::read_limited(&wire[..], 10) {
+        Err(err) => assert_eq!(err.kind(), std::io::ErrorKind::FileTooLarge),
+        Ok(_) => panic!("oversized snapshot accepted"),
+    }
     *wire.last_mut().unwrap() ^= 1;
     assert!(Pack::read(&wire[..]).is_err());
     assert!(Pack::read(&wire[..wire.len() / 2]).is_err());

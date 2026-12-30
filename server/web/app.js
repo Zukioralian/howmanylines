@@ -351,6 +351,160 @@ document.addEventListener("click", (e) => {
   if (!e.target.closest(".search")) closeSearch();
 });
 
+
+async function post(path, data, admin) {
+  const response = await fetch(api + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(admin ? { "X-Omni-Admin": "1" } : {}) },
+    body: JSON.stringify(data),
+  });
+  const value = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const err = Error(value.error || "Запрос не удался");
+    err.value = value;
+    err.status = response.status;
+    throw err;
+  }
+  return value;
+}
+
+function checkPage() {
+  view.innerHTML = `<article class="detail"><a class="back" href="#">${icon("back")}Рейтинг</a>
+    <h1>Проверить репозиторий</h1>
+    <p class="summary">Вставьте ссылку на публичный Git-репозиторий, посчитаем строки тем же сканером, что и рейтинг. Лимит размера: 500 МБ. В рейтинг репозиторий сам не попадёт, для этого есть форма предложения ниже.</p>
+    <form id="check-form" class="form sheet">
+      <label>Ссылка на репозиторий<input name="url" type="url" required placeholder="https://github.com/owner/repository" autocomplete="off"></label>
+      <button class="button" type="submit">Посчитать строки</button>
+      <p class="form-status" role="status"></p>
+    </form>
+    <div id="check-result"></div>
+    <h2>Предложить в рейтинг</h2>
+    <p class="summary">Заявку посмотрит администратор. Если репозиторий уже в рейтинге или уже предложен, форма скажет об этом сразу.</p>
+    <form id="suggest-form" class="form sheet">
+      <label>Ссылка на репозиторий<input name="url" type="url" required placeholder="https://github.com/owner/repository" autocomplete="off"></label>
+      <label>Название, если отличается от имени репозитория<input name="name" maxlength="80" autocomplete="off"></label>
+      <label>Категория<input name="category" maxlength="80" list="category-list" placeholder="Например: Терминалы" autocomplete="off"></label>
+      <datalist id="category-list">${categories.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
+      <label>Комментарий<textarea name="comment" maxlength="500" rows="3"></textarea></label>
+      <button class="button" type="submit">Отправить заявку</button>
+      <p class="form-status" role="status"></p>
+    </form></article>`;
+  const checkForm = $("#check-form");
+  checkForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const status = checkForm.querySelector(".form-status");
+    const button = checkForm.querySelector("button");
+    button.disabled = true;
+    status.textContent = "Скачиваем снимок и считаем, для большого репозитория это может занять минуту…";
+    $("#check-result").innerHTML = "";
+    try {
+      const p = await post("check", { url: checkForm.url.value });
+      status.textContent = "";
+      $("#check-result").innerHTML = `<div class="metrics sheet">${metrics(p).map(([label, value]) => `<div>${label}<strong>${number(value)}</strong></div>`).join("")}</div>
+        <p class="summary">Коммит <code>${esc((p.commit || "").slice(0, 10))}</code>, скачано ${(p.downloaded_bytes / 1048576).toFixed(1)} МБ из лимита 500 МБ.</p>
+        <h3>Код по языкам</h3>${codeLanguages(p).map(([name, n]) => `<div class="language-row"><span>${esc(name)}</span><b>${number(n.code)}</b></div>`).join("") || "Нет распознанных файлов кода"}
+        ${dataOnlyLanguages(p).length ? `<h3>Данные и конфиги</h3>${dataOnlyLanguages(p).map(([name, n]) => `<div class="language-row"><span>${esc(name)}</span><b>${number(n.code)}</b></div>`).join("")}` : ""}`;
+    } catch (err) {
+      status.innerHTML = err.value?.project
+        ? `${esc(err.message)}: <a href="${gotoProject(err.value.project)}">${esc(err.value.project)}</a> (${esc(err.value.category)})`
+        : esc(err.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
+  const suggestForm = $("#suggest-form");
+  suggestForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const status = suggestForm.querySelector(".form-status");
+    const button = suggestForm.querySelector("button");
+    button.disabled = true;
+    try {
+      await post("suggestions", {
+        url: suggestForm.url.value,
+        name: suggestForm.name.value,
+        category: suggestForm.category.value,
+        comment: suggestForm.comment.value,
+      });
+      status.textContent = "Заявка отправлена, администратор посмотрит её в админке.";
+      suggestForm.reset();
+    } catch (err) {
+      status.innerHTML = err.value?.project
+        ? `${esc(err.message)}: <a href="${gotoProject(err.value.project)}">${esc(err.value.project)}</a>`
+        : esc(err.message);
+    } finally {
+      button.disabled = false;
+    }
+  };
+}
+
+async function adminPage(token) {
+  let items;
+  try {
+    items = await load("admin/suggestions");
+  } catch (err) {
+    if (token !== revision) return;
+    view.innerHTML = `<article class="detail"><h1>Админка</h1>
+      <form id="login-form" class="form sheet">
+        <label>Пароль администратора<input name="password" type="password" required autocomplete="current-password"></label>
+        <button class="button" type="submit">Войти</button>
+        <p class="form-status" role="status"></p>
+      </form></article>`;
+    const form = $("#login-form");
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await post("admin/login", { password: form.password.value });
+        render();
+      } catch (err) {
+        form.querySelector(".form-status").textContent = err.message;
+      }
+    };
+    return;
+  }
+  if (token !== revision) return;
+  const pending = items.filter((i) => i.status === "pending");
+  const done = items.filter((i) => i.status !== "pending");
+  const row = (i) => `<div class="sheet suggestion" data-id="${esc(i.id)}">
+      <p><a href="${esc(i.url)}">${esc(i.url)}</a> <small>${date(i.created)} · ${esc(i.status)}</small></p>
+      ${i.comment ? `<p>${esc(i.comment)}</p>` : ""}
+      ${i.status === "pending" ? `<div class="form">
+        <label>Название<input name="name" value="${esc(i.name)}" maxlength="80"></label>
+        <label>Категория<input name="category" value="${esc(i.category)}" maxlength="80" list="category-list"></label>
+        <label>Обновление<select name="update"><option value="commit">commit, каждые 90 минут</option><option value="daily">daily, ночью</option><option value="weekly">weekly, по воскресеньям</option></select></label>
+        <div><button class="button" data-action="approve">Одобрить в рейтинг</button>
+        <button class="button" data-action="reject">Отклонить</button></div>
+        <p class="form-status" role="status"></p></div>` : `<p>${esc(i.name)} · ${esc(i.category)}</p>`}
+    </div>`;
+  view.innerHTML = `<article class="detail"><h1>Админка</h1>
+    <p class="summary">Заявок ждут решения: ${pending.length}. Одобренная сразу пишется в programs.toml и появляется в рейтинге, первый замер подтянется фоном.</p>
+    <p><button class="button" id="logout">Выйти</button></p>
+    <datalist id="category-list">${categories.map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
+    <h2>Новые заявки</h2>${pending.map(row).join("") || "<p>Новых заявок нет</p>"}
+    <h2>Обработанные</h2>${done.map(row).join("") || "<p>Пока пусто</p>"}</article>`;
+  $("#logout").onclick = async () => {
+    await post("admin/logout", {}, true).catch(() => {});
+    render();
+  };
+  view.querySelectorAll(".suggestion [data-action]").forEach((button) => {
+    button.onclick = async () => {
+      const box = button.closest(".suggestion");
+      const status = box.querySelector(".form-status");
+      button.disabled = true;
+      try {
+        await post(`admin/suggestions/${box.dataset.id}/${button.dataset.action}`, {
+          name: box.querySelector("[name=name]").value,
+          category: box.querySelector("[name=category]").value,
+          update: box.querySelector("[name=update]").value,
+        }, true);
+        render();
+      } catch (err) {
+        status.textContent = err.message;
+        button.disabled = false;
+      }
+    };
+  });
+}
+
 async function render() {
   const token = ++revision;
   clearTimeout(refresh);
@@ -359,8 +513,9 @@ async function render() {
     const [route, a, b] = location.hash.slice(1).split("/").map(decodeURIComponent);
     const home = !route || route === "category";
     $(".hero").hidden = !home;
-    $("#ranking").classList.toggle("active", route !== "method");
+    $("#ranking").classList.toggle("active", route !== "method" && route !== "check" && route !== "admin");
     $("#method-link").classList.toggle("active", route === "method");
+    $("#check-link").classList.toggle("active", route === "check");
     if (route === "method") {
       view.replaceChildren($("#method").content.cloneNode(true));
       if (!projects.length) projects = await load("projects");
@@ -372,7 +527,9 @@ async function render() {
         categories = [...new Set(projects.map((p) => p.category))];
         $("#summary").textContent = `Открытых проектов в рейтинге: ${list.length}. Категорий: ${categories.length}.`;
       }
-      if (route === "language") languagePage(a);
+      if (route === "check") checkPage();
+      else if (route === "admin") await adminPage(token);
+      else if (route === "language") languagePage(a);
       else if (route === "project") await detail(a, token);
       else if (route === "compare") await compare(a, b, token);
       else ranking(a);

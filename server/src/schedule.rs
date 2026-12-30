@@ -30,7 +30,12 @@ fn slot(class: &str, time: u64) -> Option<u64> {
     }
 }
 
-fn update(db: &Shared, root: &Path, programs: &[Program], p: &Program) -> io::Result<()> {
+fn update(
+    db: &Shared,
+    root: &Path,
+    programs: &Arc<Mutex<Vec<Program>>>,
+    p: &Program,
+) -> io::Result<()> {
     let (head, history) = {
         let cache = db.lock().unwrap();
         let item = &cache.projects[&p.name];
@@ -42,23 +47,34 @@ fn update(db: &Shared, root: &Path, programs: &[Program], p: &Program) -> io::Re
         head.as_deref(),
     )? {
         let next = Project::save(root, p, &json, &history)?;
+        let programs = programs.lock().unwrap();
         let mut cache = db.lock().unwrap();
         cache.projects.insert(p.name.clone(), next);
-        cache.refresh(programs);
+        cache.refresh(&programs);
         eprintln!("{}: stored snapshot", p.name);
     }
     Ok(())
 }
 
-pub fn start(db: Shared, root: PathBuf, programs: Vec<Program>) {
-    let programs: Arc<[Program]> = programs.into();
+/// Scan one freshly approved program right away.
+pub fn update_one(db: &Shared, root: &Path, programs: &Arc<Mutex<Vec<Program>>>, p: &Program) {
+    if let Err(err) = update(db, root, programs, p) {
+        eprintln!("{}: {err}", p.name);
+    }
+}
+
+pub fn start(db: Shared, root: PathBuf, programs: Arc<Mutex<Vec<Program>>>) {
     for small in [true, false] {
         let (db, root, programs) = (db.clone(), root.clone(), programs.clone());
         thread::spawn(move || {
-            let mut last = vec![None; programs.len()];
+            let mut last: Vec<Option<u64>> = Vec::new();
             loop {
                 let time = now();
-                for (i, p) in programs.iter().enumerate() {
+                // Re-read the catalog each cycle so approved suggestions join
+                // the schedule without a restart.
+                let current = programs.lock().unwrap().clone();
+                last.resize(current.len(), None);
+                for (i, p) in current.iter().enumerate() {
                     if (p.update == "commit") != small {
                         continue;
                     }

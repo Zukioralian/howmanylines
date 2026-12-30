@@ -1,7 +1,7 @@
 //! Count physical source lines. Local and Git trees use the same lexer and ignore rules.
 pub mod catalog;
 mod git;
-pub use git::scan_if_changed;
+pub use git::{scan_if_changed, scan_repository_limited};
 mod ignore;
 mod json;
 pub use json::{METHOD, snapshot};

@@ -27,6 +27,10 @@ enum Protocol {
 
 impl Remote {
     pub(super) fn discover(url: &str) -> io::Result<Self> {
+        Self::discover_within(url, Duration::from_secs(4 * 3600))
+    }
+
+    pub(super) fn discover_within(url: &str, budget: Duration) -> io::Result<Self> {
         let uri = url
             .parse::<ureq::http::Uri>()
             .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
@@ -38,13 +42,17 @@ impl Remote {
         }
         let agent: Agent = Agent::config_builder()
             .https_only(uri.scheme_str() == Some("https"))
-            .tls_config(TlsConfig::builder().root_certs(RootCerts::PlatformVerifier).build())
+            .tls_config(
+                TlsConfig::builder()
+                    .root_certs(RootCerts::PlatformVerifier)
+                    .build(),
+            )
             .user_agent(concat!("git/omni-lines-", env!("CARGO_PKG_VERSION")))
             .timeout_resolve(Some(Duration::from_secs(20)))
             .timeout_connect(Some(Duration::from_secs(30)))
             .timeout_per_write(Some(Duration::from_secs(30)))
-            .timeout_per_read(Some(Duration::from_secs(300)))
-            .timeout_global(Some(Duration::from_secs(4 * 3600)))
+            .timeout_per_read(Some(budget.min(Duration::from_secs(300))))
+            .timeout_global(Some(budget))
             .build()
             .into();
         let url = url.trim_end_matches('/');

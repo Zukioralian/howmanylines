@@ -7,8 +7,13 @@ use crate::{Rules, Stats, lex, snapshot};
 use flate2::Decompress;
 use pack::Pack;
 use std::{
-    io::{self, Result},
+    io::{self, Read, Result},
+    sync::{
+        Arc,
+        atomic::{AtomicU64, Ordering},
+    },
     thread,
+    time::Duration,
 };
 
 type Id = [u8; 20];
@@ -38,6 +43,50 @@ pub fn scan_if_changed(name: &str, url: &str, previous: Option<&str>) -> Result<
     let pack = Pack::read(remote.pack()?)?;
     let stats = scan_pack(&pack, &parse_id(remote.head().as_bytes())?)?;
     Ok(Some(snapshot(name, Some(remote.head()), &stats)))
+}
+
+struct Capped<R> {
+    inner: R,
+    seen: Arc<AtomicU64>,
+    max: u64,
+}
+impl<R: Read> Read for Capped<R> {
+    fn read(&mut self, out: &mut [u8]) -> Result<usize> {
+        let n = self.inner.read(out)?;
+        let total = self.seen.fetch_add(n as u64, Ordering::Relaxed) + n as u64;
+        if total > self.max {
+            return Err(io::Error::new(
+                io::ErrorKind::FileTooLarge,
+                "repository exceeds the size limit",
+            ));
+        }
+        Ok(n)
+    }
+}
+
+/// One-off scan of an untrusted repository URL for the public checker.
+/// `max_bytes` caps the downloaded packfile; inflated objects are capped at
+/// four times that, and the whole fetch shares one time budget. Returns the
+/// snapshot JSON and the number of pack bytes downloaded.
+pub fn scan_repository_limited(
+    name: &str,
+    url: &str,
+    max_bytes: u64,
+    budget: Duration,
+) -> Result<(String, u64)> {
+    let remote = http::Remote::discover_within(url, budget)?;
+    let seen = Arc::new(AtomicU64::new(0));
+    let capped = Capped {
+        inner: remote.pack()?,
+        seen: seen.clone(),
+        max: max_bytes,
+    };
+    let pack = Pack::read_limited(capped, max_bytes.saturating_mul(4))?;
+    let stats = scan_pack(&pack, &parse_id(remote.head().as_bytes())?)?;
+    Ok((
+        snapshot(name, Some(remote.head()), &stats),
+        seen.load(Ordering::Relaxed),
+    ))
 }
 
 struct File {

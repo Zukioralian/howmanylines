@@ -117,7 +117,17 @@ impl Pack {
         Self::unpack(input, CACHE)
     }
 
-    pub(super) fn unpack(input: impl Read, mut budget: usize) -> Result<Self> {
+    /// Like `read`, but reject a snapshot whose objects declare more than
+    /// `max_total` inflated bytes in total (zip-bomb guard for public scans).
+    pub fn read_limited(input: impl Read, max_total: u64) -> Result<Self> {
+        Self::unpack_limited(input, CACHE, max_total)
+    }
+
+    pub(super) fn unpack(input: impl Read, budget: usize) -> Result<Self> {
+        Self::unpack_limited(input, budget, u64::MAX)
+    }
+
+    fn unpack_limited(input: impl Read, mut budget: usize, max_total: u64) -> Result<Self> {
         let mut wire = Wire {
             input: BufReader::with_capacity(65536, input),
             hash: Sha1::new(),
@@ -131,6 +141,7 @@ impl Pack {
         let mut pack = Pack::default();
         let mut decoder = Decompress::new(true);
         let mut pending = Vec::new();
+        let mut declared_total: u64 = 0;
         for i in 0..count as usize {
             let offset = wire.pos;
             let b = delta::byte(&mut wire)?;
@@ -150,6 +161,15 @@ impl Pack {
                 7 => Base::Ref(wire.array()?),
                 _ => return Err(invalid("invalid pack type")),
             };
+            declared_total = declared_total
+                .checked_add(size as u64)
+                .filter(|total| *total <= max_total)
+                .ok_or_else(|| {
+                    std::io::Error::new(
+                        std::io::ErrorKind::FileTooLarge,
+                        "repository snapshot is too large",
+                    )
+                })?;
             offsets.insert(offset, i);
             let compressed = size > budget;
             let (raw, z) = wire.inflate(&mut decoder, size, compressed)?;
