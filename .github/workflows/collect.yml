@@ -2,7 +2,10 @@ name: Collect data
 
 on:
   schedule:
-    # Daily 03:17 UTC. Weekly programs join on Sundays, see scripts/collect.py.
+    # Commit-scope programs hourly. The 03:17 run below covers that hour.
+    - cron: "17 0-2,4-23 * * *"
+    # Daily 03:17 UTC, auto scope. Weekly programs join on Sundays,
+    # see scripts/collect.py.
     - cron: "17 3 * * *"
   workflow_dispatch:
     inputs:
@@ -35,7 +38,12 @@ jobs:
       - name: Build scanner
         run: cargo build --release --locked -p omni-lines
       - name: Scan programs
-        run: python3 scripts/collect.py --scope "${{ inputs.scope || 'auto' }}"
+        # Manual runs use the chosen scope. The daily 03:17 schedule keeps
+        # the auto scope (commit+daily, weekly on Sundays); the hourly
+        # schedule scans commit-scope programs only.
+        run: >-
+          python3 scripts/collect.py --scope
+          "${{ inputs.scope || (github.event.schedule == '17 3 * * *' && 'auto' || 'commit') }}"
       - name: Commit snapshots
         run: |
           git add data
