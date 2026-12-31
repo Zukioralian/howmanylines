@@ -7,6 +7,7 @@ data.json. Checking a repository, suggestions and the admin page need a
 server, so the static build marks them unavailable instead of faking them.
 """
 
+import hashlib
 import json
 import re
 import shutil
@@ -131,11 +132,13 @@ function adminPage() { checkPage(); }"""
     return source
 
 
-def patch_index(source):
+def patch_index(source, version=""):
     # Relative paths: Pages serves the site under /howmanylines/.
+    # The version query busts the browser cache when css/js change,
+    # so a stale stylesheet never meets fresh markup.
     source = source.replace('href="/mark.svg"', 'href="mark.svg"')
-    source = source.replace('href="/style.css"', 'href="style.css"')
-    source = source.replace('src="/app.js"', 'src="app.js"')
+    source = source.replace('href="/style.css"', f'href="style.css?v={version}"')
+    source = source.replace('src="/app.js"', f'src="app.js?v={version}"')
     source = source.replace('src="/mark.svg"', 'src="mark.svg"')
     source = source.replace('src="/layers.svg"', 'src="layers.svg"')
     source = source.replace(
@@ -164,7 +167,12 @@ def main():
     (SITE / "style.css").write_text(
         (WEB / "style.css").read_text().replace("url(/", "url(")
     )
-    (SITE / "index.html").write_text(patch_index((WEB / "index.html").read_text()))
+    version = hashlib.sha256(
+        (SITE / "style.css").read_bytes() + (WEB / "app.js").read_bytes()
+    ).hexdigest()[:10]
+    (SITE / "index.html").write_text(
+        patch_index((WEB / "index.html").read_text(), version)
+    )
     (SITE / "app.js").write_text(patch_app_js((WEB / "app.js").read_text()))
     (SITE / "data.json").write_text(
         json.dumps({"projects": projects, "history": history}, ensure_ascii=False)
