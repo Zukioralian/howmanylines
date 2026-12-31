@@ -52,7 +52,7 @@ jobs:
             target
           key: cargo-${{ hashFiles('Cargo.lock') }}
       - name: Build scanner
-        run: cargo build --release --locked -p omni-lines
+        run: cargo build --release --locked -p howmanylines
       - name: Scan programs
         # Manual runs use the chosen scope. The trigger/auto branch and the
         # daily 03:17 schedule keep the auto scope (commit+daily, weekly on

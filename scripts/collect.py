@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the omni-lines scanner over programs.toml and store new snapshots.
+"""Run the howmanylines scanner over programs.toml and store new snapshots.
 
 Snapshots land in data/<program>/<date>-<commit>.json, the same layout the
 server reads. A snapshot whose commit is already stored is skipped, so
@@ -60,7 +60,7 @@ def store(snapshots):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--scope", choices=["auto", "commit", "all"], default="auto")
-    parser.add_argument("--scanner", default=str(ROOT / "target/release/omni-lines"))
+    parser.add_argument("--scanner", default=str(ROOT / "target/release/howmanylines"))
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 

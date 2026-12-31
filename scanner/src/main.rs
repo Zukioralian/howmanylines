@@ -1,4 +1,4 @@
-use omni_lines::{catalog, scan_directory, scan_if_changed, snapshot};
+use howmanylines::{catalog, scan_directory, scan_if_changed, snapshot};
 use std::{env, fs, io, path::Path, process::ExitCode};
 
 fn remote(name: &str, url: &str) -> io::Result<String> {
@@ -47,7 +47,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             println!("{}", snapshot(&name, None, &scan_directory(&root)?));
         }
         _ => return Err(
-            "usage: omni-lines scan <directory|repo-url> | omni-lines scan --list programs.toml"
+            "usage: howmanylines scan <directory|repo-url> | howmanylines scan --list programs.toml"
                 .into(),
         ),
     }
@@ -58,7 +58,7 @@ fn main() -> ExitCode {
     match run() {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("omni-lines: {e}");
+            eprintln!("howmanylines: {e}");
             ExitCode::FAILURE
         }
     }

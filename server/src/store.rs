@@ -1,5 +1,5 @@
 use axum::body::Bytes;
-use omni_lines::catalog::Program;
+use howmanylines::catalog::Program;
 use serde_json::{Value, json};
 use std::{
     collections::HashMap,
@@ -51,7 +51,7 @@ fn code_lines(v: &Value) -> u64 {
     match v["languages"].as_object() {
         Some(languages) => languages
             .iter()
-            .filter(|(name, _)| !omni_lines::is_data_language(name))
+            .filter(|(name, _)| !howmanylines::is_data_language(name))
             .filter_map(|(_, n)| n["code"].as_u64())
             .sum(),
         None => v["total"]["code"].as_u64().unwrap_or(0),
@@ -191,8 +191,8 @@ impl Catalog {
 
 #[test]
 fn snapshots_survive_restart_without_overwrite() -> io::Result<()> {
-    use omni_lines::{Stats, snapshot};
-    let root = std::env::temp_dir().join(format!("omni-store-{}", std::process::id()));
+    use howmanylines::{Stats, snapshot};
+    let root = std::env::temp_dir().join(format!("howmanylines-store-{}", std::process::id()));
     let p = Program {
         name: "Demo".into(),
         url: "https://example.org/demo".into(),

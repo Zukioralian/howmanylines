@@ -102,7 +102,7 @@ mod tests {
 
     #[test]
     fn local_tree_prunes_ignored_directories_and_skips_links() -> io::Result<()> {
-        let root = std::env::temp_dir().join(format!("omni-local-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("howmanylines-local-{}", std::process::id()));
         fs::create_dir(&root)?;
         for name in ["src", "build", ".git"] {
             fs::create_dir(root.join(name))?;

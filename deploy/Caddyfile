@@ -1,4 +1,4 @@
-{$OMNI_DOMAIN} {
+{$HOWMANYLINES_DOMAIN} {
 	tls {
 		issuer acme https://acme-v02.api.letsencrypt.org/directory
 	}

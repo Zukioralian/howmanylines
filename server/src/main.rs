@@ -11,7 +11,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
-use omni_lines::catalog;
+use howmanylines::catalog;
 use schedule::Shared;
 use serde_json::{Value, json};
 use std::{
@@ -56,7 +56,7 @@ type ActionLimits = HashMap<(IpAddr, &'static str), Vec<u64>>;
 #[derive(Clone)]
 struct App {
     db: Shared,
-    programs: Arc<Mutex<Vec<omni_lines::catalog::Program>>>,
+    programs: Arc<Mutex<Vec<howmanylines::catalog::Program>>>,
     config: PathBuf,
     root: PathBuf,
     suggestions: Arc<Mutex<Suggestions>>,
@@ -293,7 +293,7 @@ async fn check_repo(
         })
         .map_err(|message| std::io::Error::new(std::io::ErrorKind::InvalidInput, message))
         .and_then(|()| {
-            omni_lines::scan_repository_limited(
+            howmanylines::scan_repository_limited(
                 &name,
                 &fetch,
                 submit::MAX_REPO_BYTES,
@@ -420,7 +420,7 @@ async fn admin_login(
     let Some(expected) = &app.admin_password else {
         return error(
             Status::SERVICE_UNAVAILABLE,
-            "Админка выключена: на сервере не задан OMNI_ADMIN_PASSWORD",
+            "Админка выключена: на сервере не задан HOWMANYLINES_ADMIN_PASSWORD",
         );
     };
     let ip = app.client_ip(peer, &headers);
@@ -439,7 +439,7 @@ async fn admin_login(
         [
             (
                 header::SET_COOKIE,
-                format!("omni_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200"),
+                format!("howmanylines_admin={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200"),
             ),
             (header::CONTENT_TYPE, "application/json".to_string()),
         ],
@@ -457,7 +457,7 @@ async fn admin_logout(State(app): State<App>, headers: HeaderMap) -> Response {
         [
             (
                 header::SET_COOKIE,
-                "omni_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0".to_string(),
+                "howmanylines_admin=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0".to_string(),
             ),
             (header::CONTENT_TYPE, "application/json".to_string()),
         ],
@@ -483,7 +483,7 @@ async fn admin_decide(
     if !app.is_admin(&headers) {
         return error(Status::UNAUTHORIZED, "Нужен вход в админку");
     }
-    if headers.get("x-omni-admin").is_none() {
+    if headers.get("x-howmanylines-admin").is_none() {
         return error(Status::BAD_REQUEST, "Нет служебного заголовка");
     }
     let body = match parse_body(&body) {
@@ -556,7 +556,7 @@ async fn admin_decide(
             eprintln!("approve {name}: {err}");
             return error(
                 Status::INTERNAL_SERVER_ERROR,
-                "Не удалось записать в programs.toml. Проверьте, что OMNI_CONFIG указывает на доступный для записи файл",
+                "Не удалось записать в programs.toml. Проверьте, что HOWMANYLINES_CONFIG указывает на доступный для записи файл",
             );
         }
     };
@@ -621,24 +621,24 @@ async fn asset(Path(name): Path<String>) -> Result<Response, Status> {
 }
 #[tokio::main(flavor = "current_thread")]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let config = PathBuf::from(env::var("OMNI_CONFIG").unwrap_or_else(|_| "programs.toml".into()));
+    let config = PathBuf::from(env::var("HOWMANYLINES_CONFIG").unwrap_or_else(|_| "programs.toml".into()));
     let programs = catalog::parse(&fs::read_to_string(&config)?)?;
-    let root = PathBuf::from(env::var_os("OMNI_DATA").unwrap_or_else(|| "data".into()));
+    let root = PathBuf::from(env::var_os("HOWMANYLINES_DATA").unwrap_or_else(|| "data".into()));
     let db = Arc::new(Mutex::new(Catalog::load(&root, &programs)?));
-    let proxy = env::var("OMNI_PROXY").ok().map(|s| s.parse()).transpose()?;
+    let proxy = env::var("HOWMANYLINES_PROXY").ok().map(|s| s.parse()).transpose()?;
     let limits = Arc::new(Mutex::new(Limits {
         start: Instant::now(),
         requests: HashMap::new(),
         proxy,
     }));
-    let suggestions_path = env::var_os("OMNI_SUGGESTIONS")
+    let suggestions_path = env::var_os("HOWMANYLINES_SUGGESTIONS")
         .map(PathBuf::from)
         .unwrap_or_else(|| root.join("suggestions.json"));
-    let admin_password = env::var("OMNI_ADMIN_PASSWORD")
+    let admin_password = env::var("HOWMANYLINES_ADMIN_PASSWORD")
         .ok()
         .filter(|password| !password.is_empty());
     if admin_password.is_none() {
-        eprintln!("admin disabled: OMNI_ADMIN_PASSWORD is not set");
+        eprintln!("admin disabled: HOWMANYLINES_ADMIN_PASSWORD is not set");
     }
     let programs = Arc::new(Mutex::new(programs));
     let app = App {
@@ -676,10 +676,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/badge/{file}", get(badge))
         .layer(middleware::from_fn_with_state(limits, throttle))
         .with_state(app);
-    let addr = env::var("OMNI_BIND").unwrap_or_else(|_| "127.0.0.1:8080".into());
+    let addr = env::var("HOWMANYLINES_BIND").unwrap_or_else(|_| "127.0.0.1:8080".into());
     let listener = tokio::net::TcpListener::bind(&addr).await?;
     eprintln!("listening on {}", listener.local_addr()?);
-    if env::var("OMNI_SCHEDULE").as_deref() != Ok("off") {
+    if env::var("HOWMANYLINES_SCHEDULE").as_deref() != Ok("off") {
         schedule::start(db, root, programs);
     }
     axum::serve(

@@ -1,11 +1,11 @@
 //! Public repository checker, suggestions and the admin review queue.
 //!
-//! Suggestions live in one JSON file on the server (OMNI_SUGGESTIONS, by
+//! Suggestions live in one JSON file on the server (HOWMANYLINES_SUGGESTIONS, by
 //! default `suggestions.json` inside the data directory). The admin password
-//! comes only from the OMNI_ADMIN_PASSWORD environment variable; without it
+//! comes only from the HOWMANYLINES_ADMIN_PASSWORD environment variable; without it
 //! the admin endpoints stay disabled.
 
-use omni_lines::catalog::Program;
+use howmanylines::catalog::Program;
 use serde_json::{Value, json};
 use std::{
     collections::HashSet,
@@ -290,14 +290,14 @@ impl Sessions {
         };
         header.split(';').any(|part| {
             part.trim()
-                .strip_prefix("omni_admin=")
+                .strip_prefix("howmanylines_admin=")
                 .is_some_and(|token| self.tokens.contains(token))
         })
     }
     pub fn drop_token(&mut self, cookie_header: Option<&str>) {
         if let Some(header) = cookie_header {
             for part in header.split(';') {
-                if let Some(token) = part.trim().strip_prefix("omni_admin=") {
+                if let Some(token) = part.trim().strip_prefix("howmanylines_admin=") {
                     self.tokens.remove(token);
                 }
             }
@@ -356,7 +356,7 @@ pub fn append_program(
     let mut text = fs::read_to_string(config)?;
     text.push_str(&entry);
     // Validate the whole catalog before writing anything.
-    let programs = omni_lines::catalog::parse(&text)?;
+    let programs = howmanylines::catalog::parse(&text)?;
     let program = programs
         .into_iter()
         .find(|p| p.name == name)
@@ -426,7 +426,7 @@ mod tests {
 
     #[test]
     fn suggestions_roundtrip_and_approve_appends_catalog() {
-        let dir = std::env::temp_dir().join(format!("omni-submit-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("howmanylines-submit-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let mut store = Suggestions::load(dir.join("suggestions.json")).unwrap();
         store.items.push(Suggestion {
@@ -459,7 +459,7 @@ mod tests {
         .unwrap();
         assert_eq!(added.name, "b");
         assert_eq!(
-            omni_lines::catalog::parse(&fs::read_to_string(&config).unwrap())
+            howmanylines::catalog::parse(&fs::read_to_string(&config).unwrap())
                 .unwrap()
                 .len(),
             2
@@ -477,9 +477,9 @@ mod tests {
         assert!(!password_matches("", ""));
         let mut sessions = Sessions::new();
         let token = sessions.create();
-        let cookie = format!("other=1; omni_admin={token}");
+        let cookie = format!("other=1; howmanylines_admin={token}");
         assert!(sessions.valid(Some(&cookie)));
-        assert!(!sessions.valid(Some("omni_admin=nope")));
+        assert!(!sessions.valid(Some("howmanylines_admin=nope")));
         sessions.drop_token(Some(&cookie));
         assert!(!sessions.valid(Some(&cookie)));
     }

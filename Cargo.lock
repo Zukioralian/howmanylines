@@ -444,7 +444,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "omni-lines"
+name = "howmanylines"
 version = "0.1.0"
 dependencies = [
  "flate2",
@@ -452,11 +452,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "omni-server"
+name = "howmanylines-server"
 version = "0.1.0"
 dependencies = [
  "axum",
- "omni-lines",
+ "howmanylines",
  "serde_json",
  "tokio",
 ]

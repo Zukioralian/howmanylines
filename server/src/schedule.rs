@@ -1,5 +1,5 @@
 use crate::store::{Catalog, Project};
-use omni_lines::{catalog::Program, scan_if_changed};
+use howmanylines::{catalog::Program, scan_if_changed};
 use std::{
     io,
     path::{Path, PathBuf},

@@ -47,7 +47,7 @@ impl Remote {
                     .root_certs(RootCerts::PlatformVerifier)
                     .build(),
             )
-            .user_agent(concat!("git/omni-lines-", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("git/howmanylines-", env!("CARGO_PKG_VERSION")))
             .timeout_resolve(Some(Duration::from_secs(20)))
             .timeout_connect(Some(Duration::from_secs(30)))
             .timeout_per_write(Some(Duration::from_secs(30)))

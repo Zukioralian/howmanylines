@@ -81,7 +81,7 @@ const applyTheme = () => {
 themeButton.onclick = () => {
   const dark = document.documentElement.dataset.theme !== "dark";
   document.documentElement.dataset.theme = dark ? "dark" : "";
-  try { localStorage.setItem("omni-theme", dark ? "dark" : "light"); } catch {}
+  try { localStorage.setItem("howmanylines-theme", dark ? "dark" : "light"); } catch {}
   applyTheme();
 };
 applyTheme();
@@ -355,7 +355,7 @@ document.addEventListener("click", (e) => {
 async function post(path, data, admin) {
   const response = await fetch(api + path, {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...(admin ? { "X-Omni-Admin": "1" } : {}) },
+    headers: { "Content-Type": "application/json", ...(admin ? { "X-Howmanylines-Admin": "1" } : {}) },
     body: JSON.stringify(data),
   });
   const value = await response.json().catch(() => ({}));
@@ -535,7 +535,7 @@ async function render() {
       else ranking(a);
     }
     if (token !== revision) return;
-    document.title = `${home ? current : view.querySelector("h1").textContent} | omni-lines`;
+    document.title = `${home ? current : view.querySelector("h1").textContent} | howmanylines`;
     window.scrollTo(0, 0);
     view.focus({ preventScroll: true });
   } catch (e) {

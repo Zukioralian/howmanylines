@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static omni-lines site for GitHub Pages.
+"""Build the static howmanylines site for GitHub Pages.
 
 Reads programs.toml and data/<program>/*.json snapshots, writes site/
 with the same interface as the server (server/web), but all data in one
@@ -66,7 +66,7 @@ def load_projects():
 
 
 def badge_svg(name, code):
-    label, value = "omni-lines", f"{code:,} строк кода".replace(",", " ")
+    label, value = "howmanylines", f"{code:,} строк кода".replace(",", " ")
     width = 70 + 7 * len(value)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20">'
@@ -113,7 +113,7 @@ def patch_app_js(source):
   view.innerHTML = `<article class="detail"><a class="back" href="#">${icon("back")}Рейтинг</a>
     <h1>Проверить репозиторий</h1>
     <p class="summary">Эта версия сайта статическая, она публикуется на GitHub Pages из уже собранных замеров. Проверка своего репозитория, заявки в рейтинг и админка требуют сервера и здесь недоступны.</p>
-    <p>Предложить проект можно через issue в репозитории: <a href="https://github.com/Zukioralian/omni-lines/issues">github.com/Zukioralian/omni-lines</a>.</p></article>`;
+    <p>Предложить проект можно через issue в репозитории: <a href="https://github.com/Zukioralian/howmanylines/issues">github.com/Zukioralian/howmanylines</a>.</p></article>`;
 }
 function adminPage() { checkPage(); }"""
     source = re.sub(
@@ -132,7 +132,7 @@ function adminPage() { checkPage(); }"""
 
 
 def patch_index(source):
-    # Relative paths: Pages serves the site under /omni-lines/.
+    # Relative paths: Pages serves the site under /howmanylines/.
     source = source.replace('href="/mark.svg"', 'href="mark.svg"')
     source = source.replace('href="/style.css"', 'href="style.css"')
     source = source.replace('src="/app.js"', 'src="app.js"')
