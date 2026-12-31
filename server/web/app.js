@@ -30,20 +30,20 @@ const paths = {
 const icon = (key) =>
   `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[key] || paths["Большие"]}"/></svg>`;
 const colors = {
-  C: "#5579ce",
-  "C++": "#bd5186",
-  Rust: "#c86c40",
-  Go: "#0f99af",
-  Shell: "#36865c",
-  Nim: "#d09d13",
-  Python: "#406f9f",
-  JavaScript: "#e2b734",
-  TypeScript: "#3569bc",
-  Lua: "#4537a0",
-  Zig: "#df822c",
+  C: "#111",
+  "C++": "#444",
+  Rust: "#666",
+  Go: "#888",
+  Shell: "#333",
+  Nim: "#999",
+  Python: "#555",
+  JavaScript: "#aaa",
+  TypeScript: "#222",
+  Lua: "#777",
+  Zig: "#bbb",
 };
 const lang = (name) =>
-  `<a class="language" href="#language/${url(name)}"><i style="background:${colors[name] || "#8274b2"}"></i>${esc(name)}</a>`;
+  `<a class="language" href="#language/${url(name)}"><i style="background:${colors[name] || "#999"}"></i>${esc(name)}</a>`;
 const languages = (p) => Object.entries(p.languages).sort((a, b) => b[1].code - a[1].code);
 // Data and config formats: counted apart from code, never in the ranking.
 const dataLanguages = new Set(["JSON", "JSON with Comments", "YAML", "TOML", "XML", "INI", "CSV"]);
@@ -194,7 +194,7 @@ function graph(points) {
   const bw = Math.max(2, Math.min(42, 560 / points.length));
   const bars = points.map((p) => {
     const h = max === min ? 62 : 8 + (117 * (p.code - min)) / (max - min);
-    return `<rect class="bar" x="${x(p) - bw / 2}" y="${146 - h}" width="${bw}" height="${h}" rx="2" fill="#3453cd"><title>${date(p.date)}: ${number(p.code)}</title></rect>`;
+    return `<rect class="bar" x="${x(p) - bw / 2}" y="${146 - h}" width="${bw}" height="${h}" rx="2" fill="#111"><title>${date(p.date)}: ${number(p.code)}</title></rect>`;
   }).join("");
   const diff = last.code - first.code;
   return `<section class="graph"><h2>История кода</h2>
@@ -203,8 +203,8 @@ function graph(points) {
     <svg class="plot" viewBox="0 0 600 165" role="img" aria-label="Строки кода: от ${first.code} до ${last.code}">
       <path d="M0 21H600M0 83H600M0 146H600" stroke="currentColor" opacity="0.25" stroke-dasharray="4 5"/>
       <g class="chart-bars">${bars}</g>
-      <g class="chart-line" hidden><polyline points="${line}" fill="none" stroke="#3453cd" stroke-linejoin="round" stroke-width="3"/>
-      ${points.map((p) => `<circle cx="${x(p)}" cy="${y(p)}" r="${points.length > 80 ? 2 : 5}" fill="#3453cd"><title>${date(p.date)}: ${number(p.code)}</title></circle>`).join("")}</g>
+      <g class="chart-line" hidden><polyline points="${line}" fill="none" stroke="#111" stroke-linejoin="round" stroke-width="3"/>
+      ${points.map((p) => `<circle cx="${x(p)}" cy="${y(p)}" r="${points.length > 80 ? 2 : 5}" fill="#111"><title>${date(p.date)}: ${number(p.code)}</title></circle>`).join("")}</g>
     </svg><div class="axis"><span>${date(first.date)}<b>${number(first.code)}</b></span>${points.length > 1 ? `<span>${date(last.date)}<b>${number(last.code)}</b></span>` : ""}</div>
     ${
       points.length > 1
@@ -298,7 +298,7 @@ async function compare(a, b, token) {
   const choose = (selected, other) =>
     `<select aria-label="Проект ${selected === a ? 1 : 2}">${options.map((p) => `<option value="${esc(p.project)}" ${p.project === selected ? "selected" : ""} ${p.project === other ? "disabled" : ""}>${esc(p.project)}${p.archived ? " (архив)" : ""}</option>`).join("")}</select>`;
   const row = (label, l, r) =>
-    `<div class="pair"><span>${label}</span>${[l, r].map((n, i) => `<b>${number(n)}<span class="track"><i style="width:${(100 * n) / (Math.max(l, r) || 1)}%;background:${i ? "#13856e" : "#3553cd"}"></i></span></b>`).join("")}</div>`;
+    `<div class="pair"><span>${label}</span>${[l, r].map((n, i) => `<b>${number(n)}<span class="track"><i style="width:${(100 * n) / (Math.max(l, r) || 1)}%;background:${i ? "#888" : "#111"}"></i></span></b>`).join("")}</div>`;
   const names = new Set([...Object.keys(left.languages), ...Object.keys(right.languages)]);
   const byKind = (data) =>
     Array.from(names)
