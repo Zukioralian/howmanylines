@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442 150" fill="none">
 <defs>
- <g id="sheet" stroke-linejoin="round" stroke-width="1.4" stroke="#233daf"><path d="M0 0 51 24 102 0v6L51 30 0 6z" fill="#859efa"/><path d="M51 24 102 0v6L51 30z" fill="#5977e2"/><path d="m0 0 51-24 51 24-51 24z" fill="#dce6ff"/></g>
- <g id="top"><use href="#sheet"/><path d="m1 0 50-23.2L101 0 51 23.2z" fill="#fff"/><path d="m31-5 23 11m-30-7 14 7m5 2 8 4M38-8l11 5m5 2 10 5M45-11l26 12" stroke="#4562cb" stroke-width="2.6" stroke-linecap="round"/></g>
- <g id="green"><path d="M0 0 51 24 102 0v6L51 30 0 6z" fill="#43c9ac" stroke="#243eb1"/><path d="m0 0 51-24 51 24-51 24z" fill="#90f6cf" stroke="#243eb1"/></g>
+ <g id="sheet" stroke-linejoin="round" stroke-width="1.4" stroke="#333"><path d="M0 0 51 24 102 0v6L51 30 0 6z" fill="#888"/><path d="M51 24 102 0v6L51 30z" fill="#555"/><path d="m0 0 51-24 51 24-51 24z" fill="#e8e8e8"/></g>
+ <g id="top"><use href="#sheet"/><path d="m1 0 50-23.2L101 0 51 23.2z" fill="#fff"/><path d="m31-5 23 11m-30-7 14 7m5 2 8 4M38-8l11 5m5 2 10 5M45-11l26 12" stroke="#444" stroke-width="2.6" stroke-linecap="round"/></g>
+ <g id="green"><path d="M0 0 51 24 102 0v6L51 30 0 6z" fill="#777" stroke="#222"/><path d="m0 0 51-24 51 24-51 24z" fill="#ccc" stroke="#222"/></g>
  <g id="stack"><use href="#sheet"/><use href="#sheet" y="-9"/><use href="#sheet" y="-18"/></g>
 </defs>
-<path d="m3 96 114-54 196 92 124-58M15 110l97-46 173 82M77 141l171-81 173 81M182 10l235 111M9 76l144 68 230-109M118 148l254-120M76 74l84-40" stroke="#7794fc" stroke-dasharray="3 4" opacity=".8"/>
+<path d="m3 96 114-54 196 92 124-58M15 110l97-46 173 82M77 141l171-81 173 81M182 10l235 111M9 76l144 68 230-109M118 148l254-120M76 74l84-40" stroke="#888" stroke-dasharray="3 4" opacity=".8"/>
 <g transform="translate(50 108)"><use href="#green"/><use href="#top" y="-10"/></g>
 <g transform="translate(160 101)"><use href="#stack"/><use href="#green" y="-27"/><use href="#top" y="-37"/></g>
 <g transform="translate(270 98)"><use href="#stack"/><use href="#green" y="-27"/><use href="#stack" y="-36"/><use href="#top" y="-64"/></g>
-<path d="M99 45V15m-6 6 6-6 6 6m273 39V28m-6 6 6-6 6 6" stroke="#93f2d4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M99 45V15m-6 6 6-6 6 6m273 39V28m-6 6 6-6 6 6" stroke="#ddd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
