@@ -70,7 +70,7 @@ def badge_svg(name, code):
     width = 70 + 7 * len(value)
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="20">'
-        f'<rect width="{width}" height="20" rx="4" fill="#243eb1"/>'
+        f'<rect width="{width}" height="20" rx="4" fill="#111111"/>'
         f'<text x="8" y="14" font-family="sans-serif" font-size="11" fill="#fff">{label}</text>'
         f'<text x="76" y="14" font-family="sans-serif" font-size="11" fill="#fff">{value}</text>'
         "</svg>"
