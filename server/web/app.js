@@ -42,8 +42,10 @@ const colors = {
   Lua: "#777",
   Zig: "#bbb",
 };
-const lang = (name) =>
-  `<a class="language" href="#language/${url(name)}"><i style="background:${colors[name] || "#999"}"></i>${esc(name)}</a>`;
+const lang = (name, plain = false) =>
+  plain
+    ? `<span class="language"><i style="background:${colors[name] || "#999"}"></i>${esc(name)}</span>`
+    : `<a class="language" href="#language/${url(name)}"><i style="background:${colors[name] || "#999"}"></i>${esc(name)}</a>`;
 const languages = (p) => Object.entries(p.languages).sort((a, b) => b[1].code - a[1].code);
 // Data and config formats: counted apart from code, never in the ranking.
 const dataLanguages = new Set(["JSON", "JSON with Comments", "YAML", "TOML", "XML", "INI", "CSV"]);
@@ -127,7 +129,7 @@ function ranking(category) {
     const code = codeTotal(p);
     return `<a class="row" href="${gotoProject(p.project)}">
       <span class="rank">${i + 1}</span><strong>${title(p)}</strong>
-      <span class="primary">${primary ? lang(primary) : "Нет кода"}</span>
+      <span class="primary">${primary ? lang(primary, true) : "Нет кода"}</span>
       <span class="size"><span class="track"><i style="width:${(100 * code.code) / max}%"></i></span><b>${number(code.code)}</b></span>
       <span class="files">${sortMode === "growth" ? (p.growth == null ? '<span class="growth">нет данных</span>' : `<span class="growth ${p.growth > 0 ? "pos" : p.growth < 0 ? "neg" : ""}">${p.growth > 0 ? "+" : ""}${number(p.growth)}</span>`) : number(code.files)}</span>${icon("next")}</a>`;
   });
