@@ -466,3 +466,17 @@ name = "SQLite"
 category = "Большие"
 url = "https://github.com/sqlite/sqlite.git"
 update = "daily"
+
+[[program]]
+name = "Kate"
+category = "Редакторы"
+url = "https://invent.kde.org/utilities/kate.git"
+update = "daily"
+mirror = "https://github.com/KDE/kate.git"
+
+[[program]]
+name = "Lapce"
+category = "Редакторы"
+url = "https://github.com/lapce/lapce.git"
+update = "commit"
+
