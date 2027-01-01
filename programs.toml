@@ -295,6 +295,24 @@ url = "https://git.suckless.org/st"
 update = "commit"
 
 [[program]]
+name = "Rio"
+category = "Терминалы"
+url = "https://github.com/raphamorim/rio.git"
+update = "commit"
+
+[[program]]
+name = "Contour"
+category = "Терминалы"
+url = "https://github.com/contour-terminal/contour.git"
+update = "commit"
+
+[[program]]
+name = "Tabby"
+category = "Терминалы"
+url = "https://github.com/Eugeny/tabby.git"
+update = "commit"
+
+[[program]]
 name = "Yazi"
 category = "Файловые менеджеры"
 url = "https://github.com/sxyazi/yazi.git"
