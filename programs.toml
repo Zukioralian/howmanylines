@@ -480,3 +480,15 @@ category = "Редакторы"
 url = "https://github.com/lapce/lapce.git"
 update = "commit"
 
+[[program]]
+name = "Brave"
+category = "Браузеры"
+url = "https://github.com/brave/brave-core.git"
+update = "weekly"
+
+[[program]]
+name = "LibreWolf"
+category = "Браузеры"
+url = "https://codeberg.org/librewolf/source.git"
+update = "commit"
+
