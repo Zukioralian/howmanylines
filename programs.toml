@@ -556,3 +556,22 @@ url = "https://git.libreoffice.org/core.git"
 update = "weekly"
 mirror = "https://github.com/LibreOffice/core.git"
 
+[[program]]
+name = "PostgreSQL"
+category = "Базы данных"
+url = "https://git.postgresql.org/git/postgresql.git"
+update = "daily"
+mirror = "https://github.com/postgres/postgres.git"
+
+[[program]]
+name = "Redis"
+category = "Базы данных"
+url = "https://github.com/redis/redis.git"
+update = "daily"
+
+[[program]]
+name = "MariaDB"
+category = "Базы данных"
+url = "https://github.com/MariaDB/server.git"
+update = "daily"
+
