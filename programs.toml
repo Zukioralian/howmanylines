@@ -343,6 +343,27 @@ url = "https://github.com/yorukot/superfile.git"
 update = "commit"
 
 [[program]]
+name = "Dolphin"
+category = "Файловые менеджеры"
+url = "https://invent.kde.org/system/dolphin.git"
+update = "commit"
+mirror = "https://github.com/KDE/dolphin.git"
+
+[[program]]
+name = "Nautilus"
+category = "Файловые менеджеры"
+url = "https://gitlab.gnome.org/GNOME/nautilus.git"
+update = "commit"
+mirror = "https://github.com/GNOME/nautilus.git"
+
+[[program]]
+name = "Thunar"
+category = "Файловые менеджеры"
+url = "https://gitlab.xfce.org/xfce/thunar.git"
+update = "commit"
+mirror = "https://github.com/xfce-mirror/thunar.git"
+
+[[program]]
 name = "Linux"
 category = "Большие"
 url = "https://github.com/torvalds/linux.git"
