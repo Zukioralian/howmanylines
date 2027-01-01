@@ -487,12 +487,6 @@ url = "https://github.com/brave/brave-core.git"
 update = "weekly"
 
 [[program]]
-name = "LibreWolf"
-category = "Браузеры"
-url = "https://codeberg.org/librewolf/source.git"
-update = "commit"
-
-[[program]]
 name = "Signal Desktop"
 category = "Мессенджеры"
 url = "https://github.com/signalapp/Signal-Desktop.git"
