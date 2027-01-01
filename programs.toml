@@ -549,3 +549,10 @@ category = "Графика"
 url = "https://gitlab.com/inkscape/inkscape.git"
 update = "daily"
 
+[[program]]
+name = "LibreOffice"
+category = "Офис"
+url = "https://git.libreoffice.org/core.git"
+update = "weekly"
+mirror = "https://github.com/LibreOffice/core.git"
+
