@@ -492,3 +492,21 @@ category = "Браузеры"
 url = "https://codeberg.org/librewolf/source.git"
 update = "commit"
 
+[[program]]
+name = "Signal Desktop"
+category = "Мессенджеры"
+url = "https://github.com/signalapp/Signal-Desktop.git"
+update = "daily"
+
+[[program]]
+name = "Element"
+category = "Мессенджеры"
+url = "https://github.com/element-hq/element-web.git"
+update = "daily"
+
+[[program]]
+name = "Vesktop"
+category = "Мессенджеры"
+url = "https://github.com/Vencord/Vesktop.git"
+update = "commit"
+
