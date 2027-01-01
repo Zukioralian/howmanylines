@@ -575,3 +575,41 @@ category = "Базы данных"
 url = "https://github.com/MariaDB/server.git"
 update = "daily"
 
+[[program]]
+name = "Python"
+category = "Языки и компиляторы"
+url = "https://github.com/python/cpython.git"
+update = "daily"
+
+[[program]]
+name = "Rust"
+category = "Языки и компиляторы"
+url = "https://github.com/rust-lang/rust.git"
+update = "daily"
+
+[[program]]
+name = "Go"
+category = "Языки и компиляторы"
+url = "https://go.googlesource.com/go"
+update = "daily"
+mirror = "https://github.com/golang/go.git"
+
+[[program]]
+name = "Node.js"
+category = "Языки и компиляторы"
+url = "https://github.com/nodejs/node.git"
+update = "daily"
+
+[[program]]
+name = "LLVM"
+category = "Языки и компиляторы"
+url = "https://github.com/llvm/llvm-project.git"
+update = "weekly"
+
+[[program]]
+name = "GCC"
+category = "Языки и компиляторы"
+url = "https://gcc.gnu.org/git/gcc.git"
+update = "weekly"
+mirror = "https://github.com/gcc-mirror/gcc.git"
+
