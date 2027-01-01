@@ -529,3 +529,23 @@ category = "Плееры"
 url = "https://github.com/MusicPlayerDaemon/MPD.git"
 update = "commit"
 
+[[program]]
+name = "GIMP"
+category = "Графика"
+url = "https://gitlab.gnome.org/GNOME/gimp.git"
+update = "daily"
+mirror = "https://github.com/GNOME/gimp.git"
+
+[[program]]
+name = "Krita"
+category = "Графика"
+url = "https://invent.kde.org/graphics/krita.git"
+update = "weekly"
+mirror = "https://github.com/KDE/krita.git"
+
+[[program]]
+name = "Inkscape"
+category = "Графика"
+url = "https://gitlab.com/inkscape/inkscape.git"
+update = "daily"
+
