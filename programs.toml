@@ -510,3 +510,22 @@ category = "Мессенджеры"
 url = "https://github.com/Vencord/Vesktop.git"
 update = "commit"
 
+[[program]]
+name = "mpv"
+category = "Плееры"
+url = "https://github.com/mpv-player/mpv.git"
+update = "commit"
+
+[[program]]
+name = "VLC"
+category = "Плееры"
+url = "https://code.videolan.org/videolan/vlc.git"
+update = "daily"
+mirror = "https://github.com/videolan/vlc.git"
+
+[[program]]
+name = "mpd"
+category = "Плееры"
+url = "https://github.com/MusicPlayerDaemon/MPD.git"
+update = "commit"
+
